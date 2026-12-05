@@ -6,7 +6,7 @@ public class RecapLaundry23 {
     static Scanner input = new Scanner(System.in);
 
     static void inputData (int[][] data, String[] services, String[] days) {
-        System.out.println("=== Enter Laundry Weight (kg) ===");
+        System.out.println("\n=== Enter Laundry Weight (kg) ===");
         for (int i = 0; i < services.length; i++) {
             System.out.println("Service: " + services[i]);
             for (int j = 0; j < days.length; j++) {
@@ -84,26 +84,48 @@ public class RecapLaundry23 {
         System.out.printf("Total Revenue (6 Days): Rp%,d%n", totalPendapatan);
     }
     public static void main(String[] args) {
-        String[] services = {"Wash & Dry", "Wash & Iron", "Iron Only", "Express"};
-        int[] prices = {6000, 8000, 5000, 12000};
-        String[] days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+        // [MODIFIED 1]: Input service and day dimensions dynamically
+        System.out.print("Enter number of services: ");
+        int numServices = input.nextInt();
+        System.out.print("Enter number of days    : ");
+        int numDays = input.nextInt();
+        input.nextLine(); // Clear buffer
 
-        int[][] data = new int[services.length][days.length];
-        // 1. Input weights
+        // [MODIFIED 2]: Allocate arrays dynamically instead of hardcoding
+        String[] services = new String[numServices];
+        int[] prices = new int[numServices];
+        String[] days = new String[numDays];
+        int[][] data = new int[numServices][numDays];
+
+        // [MODIFIED 3]: Automatically generate Day 1, Day 2, ..., Day N
+        for (int j = 0; j < numDays; j++) {
+            days[j] = "Day " + (j + 1);
+        }
+
+        // [MODIFIED 4]: Prompt user for custom service names and prices
+        System.out.println("\n=== Service Details Setup ===");
+        for (int i = 0; i < numServices; i++) {
+            System.out.print("Name for service " + (i + 1) + ": ");
+            services[i] = input.nextLine();
+            System.out.print("Price per kg for " + services[i] + ": ");
+            prices[i] = input.nextInt();
+            input.nextLine(); // Clear buffer
+        }
+
+        // --- Execution (Method calls remain identical) ---
         inputData(data, services, days);
-        // 2. Display table
         tampilkanTabel(data, services, prices, days);
-        // 3. Display total weight per service
+
         System.out.println("\n=== Total Weight per Service ===");
         for (int i = 0; i < services.length; i++) {
-            System.out.printf("%-15s: %d kg%n", services[i], totalPerLayanan(data, i));
+            System.out.printf("%-18s: %d kg%n", services[i], totalPerLayanan(data, i));
         }
-        // 4. Highest weight service
+
         layananTertinggi(data, services);
-        // 5. Busiest day
+
         int idxHari = hariTersibuk(data);
         System.out.printf("Busiest Day                : %s (Index %d)%n", days[idxHari], idxHari);
-        // 6. Revenue recap
+
         hitungPendapatan(data, services, prices);
     }
 }
